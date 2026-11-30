@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MacroBoiler</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>MacroBoiler</h1>
+    <p class="tagline">Which dining court fits your goals today?</p>
+  </header>
+
+  <main>
+    <!-- Shown instead of everything else when there's no data for today -->
+    <p id="status" class="status" hidden></p>
+
+    <section id="controls" hidden>
+      <div class="row">
+        <label>Meal
+          <select id="meal"></select>
+        </label>
+        <label>Goal
+          <select id="goal"></select>
+        </label>
+      </div>
+
+      <fieldset>
+        <legend>Dietary restrictions</legend>
+        <div id="restrictions" class="checkboxes"></div>
+      </fieldset>
+
+      <p class="note" id="goal-note"></p>
+    </section>
+
+    <section id="results"></section>
+  </main>
+
+  <footer id="footer" hidden></footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
