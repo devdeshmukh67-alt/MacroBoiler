@@ -36,6 +36,10 @@ const ALLERGENS = [
 
 const MEAL_ORDER = ["Breakfast", "Brunch", "Lunch", "Late Lunch", "Dinner"];
 
+// The browser remembers the user's goal and restrictions under this key, so
+// they don't have to re-pick them every visit (and no login is needed).
+const SAVE_KEY = "macroboiler-preferences";
+
 const statusBox = document.getElementById("status");
 const controls = document.getElementById("controls");
 const mealSelect = document.getElementById("meal");
@@ -78,6 +82,7 @@ async function start() {
   }
 
   buildControls();
+  loadPreferences();
   controls.hidden = false;
   footer.textContent = `Menu data for ${menus.date} from Purdue Dining.`;
   footer.hidden = false;
@@ -119,6 +124,32 @@ function getRestrictions() {
   return [...restrictionBox.querySelectorAll("input:checked")].map((box) => box.value);
 }
 
+// The meal isn't saved on purpose: it depends on the time of day, and
+// the meals offered change from day to day.
+function savePreferences() {
+  const prefs = { goal: goalSelect.value, restrictions: getRestrictions() };
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(prefs));
+  } catch (error) {
+    // Some private-browsing modes block storage. The site still works, it
+    // just won't remember choices.
+  }
+}
+
+function loadPreferences() {
+  try {
+    const prefs = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!prefs) return;
+    if (GOALS[prefs.goal]) goalSelect.value = prefs.goal;
+    const saved = prefs.restrictions || [];
+    for (const box of restrictionBox.querySelectorAll("input")) {
+      box.checked = saved.includes(box.value);
+    }
+  } catch (error) {
+    // Storage blocked or saved data unreadable: start with the defaults.
+  }
+}
+
 function fitsRestrictions(item, restrictions) {
   if (restrictions.length === 0) return true;
   // If we don't know what's in it, don't recommend it to someone with restrictions.
@@ -157,6 +188,7 @@ function rankCourts(mealName, goal, restrictions) {
 }
 
 function render() {
+  savePreferences();
   const goal = goalSelect.value;
   goalNote.textContent = `${GOALS[goal].note} Each court is ranked by the average score of its top ${TOP_N} items.`;
 
