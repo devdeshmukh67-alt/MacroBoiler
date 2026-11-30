@@ -1,0 +1,58 @@
+# Runs the data pipeline every night and publishes the website with fresh data.
+# menus.json is deployed straight to GitHub Pages and never committed, so the
+# repo's commit history only shows real code changes.
+
+name: Daily menu update
+
+on:
+  schedule:
+    # 06:00 UTC = 1:00 AM in Indiana during standard time (Nov-Mar).
+    # During daylight saving time it runs at 2:00 AM instead.
+    - cron: "0 6 * * *"
+  # Also publish whenever new code is pushed to main...
+  push:
+    branches: [main]
+  # ...and allow a manual run from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never run two deploys at the same time.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    # The pipeline can wait up to 90 minutes between retries.
+    timeout-minutes: 120
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Fetch today's menus (writes site/menus.json)
+        run: node pipeline/fetchMenus.js
+
+      - name: Set up GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Package the site folder
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
