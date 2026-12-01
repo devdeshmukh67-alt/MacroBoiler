@@ -112,7 +112,7 @@ Future plans (V2.0+):
 
 ## Demo
 
-Video walkthrough: *link coming soon*
+Video walkthrough: https://youtu.be/LTogxoegmgg
 
 ## Author
 
